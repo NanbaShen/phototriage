@@ -1,12 +1,9 @@
 name: build
 
+# 手动触发：仓库页面 Actions → build → Run workflow
+# 产物在运行结果的 Artifacts 里（PhotoTriage-x64 / PhotoTriage-x86）
 on:
-  push:
-    tags: ["v*"]
   workflow_dispatch:
-
-permissions:
-  contents: write
 
 jobs:
   build:
@@ -69,29 +66,3 @@ jobs:
         with:
           name: ${{ matrix.name }}
           path: dist/*.exe
-
-  release:
-    name: publish release
-    needs: build
-    if: startsWith(github.ref, 'refs/tags/')
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          path: artifacts
-
-      - uses: softprops/action-gh-release@v2
-        with:
-          files: artifacts/**/*.exe
-          generate_release_notes: true
-          body: |
-            ## 下载
-
-            | 文件 | 架构 | HEIC |
-            |---|---|---|
-            | `PhotoTriage-x64.exe` | 64 位 | ✅ |
-            | `PhotoTriage-x86.exe` | 32 位 | ❌ |
-
-            两个版本都是单文件绿色版，不需要安装 Python。
-
-            32 位版不含 HEIC 解码器：`pillow-heif` 没有 32 位预编译包。

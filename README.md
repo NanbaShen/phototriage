@@ -191,8 +191,8 @@ python -m PyInstaller --onefile --windowed --name PhotoTriage ^
 
 > PyInstaller 打出来的是**当前解释器的位数**。想要 32 位 exe，就必须用 32 位 Python 来打包。
 
-仓库里带了 GitHub Actions（`.github/workflows/build.yml`），
-推一个 tag 就会自动构建 x64 / x86 两个版本并发布到 Release。
+仓库里带了 GitHub Actions（`.github/workflows/build.yml`）：仓库页面 → Actions → build → Run workflow，
+会同时构建 x64 / x86 两个版本，产物在运行结果的 Artifacts 里。
 
 ---
 
