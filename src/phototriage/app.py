@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import sys
 import tkinter as tk
@@ -540,6 +541,19 @@ def _selftest(argv: list[str]) -> None:
         pass
 
 
+def _last_root() -> str | None:
+    """读取上次审阅的根目录，实现"打开即用"。"""
+    path = os.path.join(_data_dir(), "state.json")
+    try:
+        with open(path, "r", encoding="utf-8") as fh:
+            root = json.load(fh).get("root")
+        if root and os.path.isdir(root):
+            return root
+    except Exception:
+        pass
+    return None
+
+
 def main(argv: list[str] | None = None) -> None:
     argv = list(sys.argv[1:] if argv is None else argv)
 
@@ -556,4 +570,6 @@ def main(argv: list[str] | None = None) -> None:
             pass
 
     root = argv[0] if argv else os.environ.get("PHOTOTRIAGE_ROOT")
+    if not root:
+        root = _last_root()
     PhotoTriageApp(root).mainloop()
