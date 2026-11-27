@@ -28,5 +28,6 @@ legacy/csharp/obj/
 .idea/
 
 # 本机临时文件
-login.cmd.auth_ok.auth_fail
-publish.ps1
+login.cmd
+.auth_ok
+.auth_fail
