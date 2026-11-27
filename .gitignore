@@ -1,0 +1,28 @@
+# 构建产物
+dist/
+build/work*/
+build/spec/
+*.spec
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 运行时状态
+state.json
+state.txt
+decisions.csv
+error.log
+selftest.txt
+_已删除/
+
+# 旧版 C# 源码的编译产物
+legacy/csharp/*.exe
+legacy/csharp/bin/
+legacy/csharp/obj/
+
+# 编辑器
+.vscode/
+.idea/

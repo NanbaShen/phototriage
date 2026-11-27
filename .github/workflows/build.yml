@@ -1,0 +1,97 @@
+name: build
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: build ${{ matrix.name }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: PhotoTriage-x64
+            py-arch: x64
+            heif: true
+          - name: PhotoTriage-x86
+            py-arch: x86
+            heif: false
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: ${{ matrix.py-arch }}
+
+      - name: 安装依赖
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install Pillow piexif pyinstaller
+          if ('${{ matrix.heif }}' -eq 'true') {
+            python -m pip install pillow-heif
+          } else {
+            Write-Host '32 位没有 pillow-heif 轮子，跳过 HEIC 支持'
+          }
+
+      - name: 构建
+        shell: pwsh
+        run: |
+          $args = @(
+            '-m','PyInstaller','--noconfirm','--clean','--onefile','--windowed',
+            '--name','${{ matrix.name }}',
+            '--icon','assets/icon.ico',
+            '--paths','src'
+          )
+          if ('${{ matrix.heif }}' -eq 'true') {
+            $args += @('--collect-all','pillow_heif')
+          }
+          $args += 'PhotoTriage.py'
+          & python @args
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: 自检
+        shell: pwsh
+        run: |
+          .\dist\${{ matrix.name }}.exe --selftest
+          Get-Content .\dist\selftest.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: dist/*.exe
+
+  release:
+    name: publish release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/**/*.exe
+          generate_release_notes: true
+          body: |
+            ## 下载
+
+            | 文件 | 架构 | HEIC |
+            |---|---|---|
+            | `PhotoTriage-x64.exe` | 64 位 | ✅ |
+            | `PhotoTriage-x86.exe` | 32 位 | ❌ |
+
+            两个版本都是单文件绿色版，不需要安装 Python。
+
+            32 位版不含 HEIC 解码器：`pillow-heif` 没有 32 位预编译包。
